@@ -5,7 +5,7 @@
 BLOOM uses a small layered Python architecture and keeps runtime dependencies at zero.
 
 1. **Domain (`domain.py`)**: immutable dataclasses represent gardens, plants, observations, care tasks and audit events. Constructors normalize text and validate dates, timezones, numeric measurements, enumerated states and field lengths.
-2. **Repository (`repository.py`)**: `GardenRepository` defines persistence operations. `InMemoryGardenRepository` is the reference adapter; it synchronizes access with an `RLock` and returns defensive copies.
+2. **Repository (`repository.py`)**: `GardenRepository` defines persistence operations. `InMemoryGardenRepository` is the lightweight adapter; it synchronizes access with an `RLock` and returns defensive copies. `SQLiteGardenRepository` provides durable single-node storage using the standard library, with schema version 1, foreign-key constraints, WAL mode for file databases and indexes for common garden/plant/date lookups.
 3. **Application services (`services/gardens.py`)**: `GardenService` applies lifecycle, ownership and cross-entity rules before calling the repository. Mutation events are appended to the repository audit stream.
 4. **Use-case services**: `care_planner.py` produces idempotent date-specific watering tasks; `analytics.py` computes growth from recorded measurements; `exports.py` creates a versioned snapshot.
 5. **API facade (`api.py`)**: exposes framework-neutral Python functions. HTTP routing, authentication and serialization policy belong in a future web adapter.
@@ -32,8 +32,8 @@ The original `ProjectService` remains available. The legacy `app/` modules deleg
 
 ## Persistence evolution
 
-A future SQLite adapter should be the first durable implementation, with explicit migrations, foreign keys and indexes on `garden_id`, `plant_id`, `observed_at` and `due_date`. A PostgreSQL adapter can follow when multi-user concurrency and hosted deployment requirements are established. Services depend on the repository protocol so storage changes do not require domain rewrites.
+The SQLite adapter implements the repository protocol and initializes schema version 1. Future changes must increment `SCHEMA_VERSION` and add explicit forward migrations. A PostgreSQL adapter can follow when multi-user concurrency and hosted deployment requirements are established. Services depend on the repository protocol so storage changes do not require domain rewrites. Services depend on the repository protocol so storage changes do not require domain rewrites.
 
 ## Current limits
 
-The default repository is process-local memory. There is no transaction manager spanning records and audit events, no multi-process locking, no user identity provider, no role enforcement, no HTTP server, no frontend and no deployment configuration. The repository interface is an extension seam, not evidence that those capabilities already exist.
+The default repository is process-local memory. SQLite is durable, but this implementation does not provide a transaction spanning a domain mutation and its audit event; these are separate repository operations. There is no user identity provider, role enforcement, HTTP server, frontend or deployment configuration. The repository interface is an extension seam, not evidence that those capabilities already exist.

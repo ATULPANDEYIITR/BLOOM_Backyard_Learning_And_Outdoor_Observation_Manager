@@ -34,7 +34,7 @@ Assessment date: 2026-12-28. Source: live GitHub default branch before this deve
 | 4 | Backend | Implement garden create/list/archive workflows | P0 |
 | 5 | Backend | Implement plant registration and garden association | P0 |
 | 6 | Backend | Implement timestamped plant observations | P0 |
-| 7 | Database | Add SQLite persistence, schema migrations and indexes | P2 |
+| 7 | Database | Extend SQLite persistence with forward migrations and operational restore validation | P1 |
 | 8 | Database | Add PostgreSQL adapter for multi-user deployments | P2 |
 | 9 | API | Add a versioned HTTP API and request/response schemas | P2 |
 | 10 | Security | Add authentication, session management and passwordless/SSO integration | P2 |
@@ -55,13 +55,13 @@ Assessment date: 2026-12-28. Source: live GitHub default branch before this deve
 
 ## Work completed in this development branch
 
-- Introduced validated immutable domain entities, a repository protocol and a defensive in-memory adapter.
+- Introduced validated immutable domain entities, a repository protocol, a defensive in-memory adapter and a durable SQLite adapter with versioned schema, constraints and indexes.
 - Added garden/plant/observation/task lifecycle services and mutation audit events.
 - Preserved the generic record API and tightened reserved-field handling and defensive copies.
 - Connected the original `app/` modules to the canonical package through compatibility wrappers.
 - Added growth analytics, a rule-based watering planner, versioned JSON export and a framework-neutral API facade.
-- Expanded tests for validation, lifecycle, relationships, task state, scheduler idempotency, analytics, exports and compatibility.
+- Expanded tests for validation, lifecycle, relationships, task state, scheduler idempotency, analytics, exports, compatibility and SQLite persistence/constraints.
 
 ## Remaining work
 
-The P2 items are intentionally not represented as implemented. Durable persistence, authentication/authorization, public HTTP endpoints, frontend, media, real weather integration and production deployment require architectural choices and separate implementation/validation milestones.
+PostgreSQL, atomic audit transactions, authentication/authorization, public HTTP endpoints, frontend, media, real weather integration and production deployment require architectural choices and separate implementation/validation milestones.

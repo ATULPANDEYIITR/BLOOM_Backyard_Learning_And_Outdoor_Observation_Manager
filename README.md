@@ -12,7 +12,8 @@ BLOOM helps households, schools and community learning groups manage small garde
 - Generate non-duplicated watering tasks from plant-specific intervals.
 - Calculate observed height change and average daily growth rate.
 - Produce garden summaries and versioned JSON exports.
-- Maintain an append-only in-memory audit event trail.
+- Persist gardens, plants, observations, tasks and audit events in a versioned SQLite database.
+- Maintain an append-only audit event trail in the selected repository (in-memory or SQLite).
 - Keep the original generic `ProjectService` API available for existing callers.
 
 ## Requirements
@@ -36,12 +37,13 @@ On macOS or Linux, activate the environment with `source .venv/bin/activate`.
 
 ```python
 from datetime import date
-from bloom_backyard_learning_and_outdoor_observation_manager import GardenService
+from bloom_backyard_learning_and_outdoor_observation_manager import GardenService, SQLiteGardenRepository
 from bloom_backyard_learning_and_outdoor_observation_manager.analytics import garden_summary
 from bloom_backyard_learning_and_outdoor_observation_manager.care_planner import plan_watering
 from bloom_backyard_learning_and_outdoor_observation_manager.exports import export_garden_json
 
-service = GardenService()
+repository = SQLiteGardenRepository("data/bloom.sqlite3")
+service = GardenService(repository)
 garden = service.create_garden("School courtyard", location="North block", actor="educator")
 plant = service.add_plant(
     garden["id"], "Sunflower", species="Helianthus annuus",
@@ -54,9 +56,10 @@ service.record_observation(
 created_tasks = plan_watering(service, garden["id"], reference_date=date(2026, 4, 5))
 summary = garden_summary(service, garden["id"])
 json_backup = export_garden_json(service, garden["id"])
+repository.close()
 ```
 
-`GardenService` accepts a repository implementation. The included `InMemoryGardenRepository` is thread-safe and returns defensive copies, but data is lost when the process stops. The API facade in `api.py` is framework-neutral and can be adapted to FastAPI, Flask or another HTTP framework.
+`GardenService` accepts a repository implementation. Use `InMemoryGardenRepository` for disposable state or `SQLiteGardenRepository("data/bloom.sqlite3")` for durable local storage with schema versioning, foreign keys and indexes. Close the SQLite repository during application shutdown and protect the database, WAL and shared-memory files using operating-system permissions. SQLite is a single-node persistence option, not a substitute for a managed multi-user database. The API facade in `api.py` is framework-neutral and can be adapted to FastAPI, Flask or another HTTP framework.
 
 ## Project layout
 
@@ -64,6 +67,7 @@ json_backup = export_garden_json(service, garden["id"])
 src/bloom_backyard_learning_and_outdoor_observation_manager/
   domain.py          # Validated garden, plant, observation, task and audit entities
   repository.py      # Repository protocol and in-memory adapter
+  sqlite_repository.py # Durable SQLite adapter and schema initialization
   services/          # Application workflows and lifecycle rules
   analytics.py       # Growth metrics and garden summaries
   care_planner.py    # Rule-based watering scheduler
@@ -91,7 +95,7 @@ GitHub Actions runs the test suite across supported Python versions, builds the 
 
 See [architecture](docs/architecture.md), [API reference](docs/api.md), [security notes](docs/security.md), [operations guide](docs/operations.md) and the [repository assessment and roadmap](docs/repository-assessment.md).
 
-The current adapter is in-memory. There is no production database, authentication provider, authorization policy, web server, frontend, object-storage integration or deployment stack yet. The audit trail and exports are application-level functions, not a complete backup or tamper-proof compliance system. Do not use the current branch as a public multi-user production deployment until the P2 work in the roadmap is implemented and reviewed.
+The default adapter remains in-memory; the optional SQLite adapter adds durable single-node persistence, but it is not a validated multi-user production deployment. There is no PostgreSQL adapter, authentication provider, authorization policy, web server, frontend, object-storage integration or deployment stack yet. The audit trail and exports are application-level functions, not a complete backup or tamper-proof compliance system. Do not use the current branch as a public multi-user production deployment until the P2 work in the roadmap is implemented and reviewed.
 
 ## License
 
