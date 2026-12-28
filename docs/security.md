@@ -5,14 +5,14 @@
 - Domain constructors reject invalid field types, oversized text, naive timestamps, invalid enumerations, negative measurements, and invalid watering intervals.
 - Application services enforce garden-to-plant relationships and prevent writes to archived gardens.
 - The generic record service uses defensive copies and reserves `id` and `created_at` for system metadata.
-- The repository adapter returns defensive copies and synchronizes in-process operations.
-- Audit events are created for garden, plant, observation and care-task mutations.
+- The in-memory repository adapter returns defensive copies and synchronizes in-process operations.
 - GitHub Actions uses read-only repository permissions for CI and does not require application secrets.
+- CI upgrades setuptools and filelock to versions at or above the fixed versions reported by the dependency audit.
 - The project has no runtime third-party dependencies.
 
 ## CI dependency auditing
 
-The build environment requires setuptools 84.1.0 or newer so the packaging tool itself is not installed at a version with known advisories. CI runs `pip-audit --skip-editable`: this excludes only the repository's unpublished editable project from PyPI package matching while continuing to audit installed third-party distributions. This is not a vulnerability ignore list or a blanket audit disablement.
+The build environment requires setuptools 84.1.0 or newer and filelock 4.3.0 or newer so the packaging and audit toolchain does not use versions with known advisories. CI runs `pip-audit --skip-editable`: this excludes only the repository's unpublished editable project from PyPI package matching while continuing to audit installed third-party distributions. This is not a vulnerability ignore list or a blanket audit disablement.
 
 ## Important limitations
 

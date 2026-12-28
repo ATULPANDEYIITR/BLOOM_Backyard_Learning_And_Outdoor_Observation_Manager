@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Manage backyard gardens, plant observations, care tasks and outdoor learning outcomes."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
 dependencies = []
 
 [project.optional-dependencies]
