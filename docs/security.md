@@ -10,6 +10,10 @@
 - GitHub Actions uses read-only repository permissions for CI and does not require application secrets.
 - The project has no runtime third-party dependencies.
 
+## CI dependency auditing
+
+The build environment requires setuptools 84.1.0 or newer so the packaging tool itself is not installed at a version with known advisories. CI runs `pip-audit --skip-editable`: this excludes only the repository's unpublished editable project from PyPI package matching while continuing to audit installed third-party distributions. This is not a vulnerability ignore list or a blanket audit disablement.
+
 ## Important limitations
 
 - There is no authentication or authorization. The `actor` string is an audit label, not a verified identity.
