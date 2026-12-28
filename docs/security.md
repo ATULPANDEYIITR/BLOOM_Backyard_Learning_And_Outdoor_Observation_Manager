@@ -1,0 +1,32 @@
+# Security and data protection
+
+## Implemented baseline
+
+- Domain constructors reject invalid field types, oversized text, naive timestamps, invalid enumerations, negative measurements, and invalid watering intervals.
+- Application services enforce garden-to-plant relationships and prevent writes to archived gardens.
+- The generic record service uses defensive copies and reserves `id` and `created_at` for system metadata.
+- The repository adapter returns defensive copies and synchronizes in-process operations.
+- Audit events are created for garden, plant, observation and care-task mutations.
+- GitHub Actions uses read-only repository permissions for CI and does not require application secrets.
+- The project has no runtime third-party dependencies.
+
+## Important limitations
+
+- There is no authentication or authorization. The `actor` string is an audit label, not a verified identity.
+- The in-memory audit stream can be modified or lost with the process and is not tamper-proof.
+- In-memory records are not durable and are not encrypted at rest.
+- JSON exports may contain user-entered notes and should be stored and shared as sensitive data.
+- No image upload, malware scanning, object storage or retention controls are implemented.
+- No web/API server is included, so network security controls are not yet applicable.
+
+## Deployment requirements before production
+
+1. Implement durable storage with transaction boundaries, backups, restore testing and migrations.
+2. Add an established authentication provider and server-side role and garden-membership authorization.
+3. Keep secrets in a deployment secret manager; never store `.env` files or credentials in Git.
+4. Apply request size limits, rate limiting, CSRF protections where relevant, secure cookies and CORS allow-lists in the eventual web layer.
+5. Add structured log redaction, data retention and deletion workflows, and access logging.
+6. Run dependency and static security checks in CI and review all proposed dependency updates.
+7. Threat-model media uploads and any future weather, plant-identification or external integrations.
+
+Report vulnerabilities through GitHub's private vulnerability reporting mechanism where it is enabled for the repository.

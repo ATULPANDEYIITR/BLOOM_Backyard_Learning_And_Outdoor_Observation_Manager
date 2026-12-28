@@ -1,35 +1,98 @@
-﻿# BLOOM_Backyard_Learning_And_Outdoor_Observation_Manager
+# BLOOM: Backyard Learning and Outdoor Observation Manager
 
-Helps families and schools maintain small gardens, record plant growth, identify seasonal care needs and organise shared gardening activities.
+BLOOM helps households, schools and community learning groups manage small gardens, record plant development, schedule routine care and turn outdoor observations into structured learning records.
 
-## Project structure
+## Current capabilities
 
-This repository is generated from catalogue entry **5** in the supplied workbook. The requested basic and advanced paths are included where they were specified.
+- Create, list and archive gardens.
+- Register plants with species, planting date and an optional watering interval.
+- Record timezone-aware observations with plant height, leaf count, health status and notes.
+- Enforce garden-to-plant relationships and reject writes to archived gardens.
+- Create, complete and skip plant-care tasks.
+- Generate non-duplicated watering tasks from plant-specific intervals.
+- Calculate observed height change and average daily growth rate.
+- Produce garden summaries and versioned JSON exports.
+- Maintain an append-only in-memory audit event trail.
+- Keep the original generic `ProjectService` API available for existing callers.
 
-## Getting started
+## Requirements
 
-Requires Python 3.10 or newer.
+- Python 3.10 or newer.
+- No runtime third-party dependencies.
+- pytest for development and tests.
 
-```bash
+## Installation
+
+```powershell
 python -m venv .venv
-# Windows PowerShell
 .venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
-python -m pytest
+python -m pytest -q
 ```
 
-## Design
+On macOS or Linux, activate the environment with `source .venv/bin/activate`.
 
-- models.py contains validated domain records.
-- service.py contains the application service layer.
-- pi.py exposes a framework-neutral API boundary.
-- 	ests/ contains automated checks.
-- Extend the domain-specific modules with validated business rules before production use.
+## Quick start
 
-## Quality and security
+```python
+from datetime import date
+from bloom_backyard_learning_and_outdoor_observation_manager import GardenService
+from bloom_backyard_learning_and_outdoor_observation_manager.analytics import garden_summary
+from bloom_backyard_learning_and_outdoor_observation_manager.care_planner import plan_watering
+from bloom_backyard_learning_and_outdoor_observation_manager.exports import export_garden_json
 
-Input validation is performed at module boundaries. Do not commit credentials, personal data, production secrets, or real customer records. Add persistence, authentication, authorization, audit logging, and deployment configuration before production use.
+service = GardenService()
+garden = service.create_garden("School courtyard", location="North block", actor="educator")
+plant = service.add_plant(
+    garden["id"], "Sunflower", species="Helianthus annuus",
+    planted_on="2026-04-01", watering_interval_days=3,
+)
+service.record_observation(
+    garden["id"], plant["id"], observed_at="2026-04-05T08:30:00+05:30",
+    height_cm=14.2, leaf_count=5, health_status="good", actor="educator",
+)
+created_tasks = plan_watering(service, garden["id"], reference_date=date(2026, 4, 5))
+summary = garden_summary(service, garden["id"])
+json_backup = export_garden_json(service, garden["id"])
+```
+
+`GardenService` accepts a repository implementation. The included `InMemoryGardenRepository` is thread-safe and returns defensive copies, but data is lost when the process stops. The API facade in `api.py` is framework-neutral and can be adapted to FastAPI, Flask or another HTTP framework.
+
+## Project layout
+
+```text
+src/bloom_backyard_learning_and_outdoor_observation_manager/
+  domain.py          # Validated garden, plant, observation, task and audit entities
+  repository.py      # Repository protocol and in-memory adapter
+  services/          # Application workflows and lifecycle rules
+  analytics.py       # Growth metrics and garden summaries
+  care_planner.py    # Rule-based watering scheduler
+  exports.py         # Versioned JSON snapshots
+  api.py             # Framework-neutral API facade
+  models.py          # Backward-compatible generic record model
+  service.py         # Backward-compatible generic record service
+app/                 # Compatibility wrappers for the original catalogue modules
+tests/               # Unit and integration-oriented tests
+docs/                # Architecture, API, security, operations and assessment notes
+.github/workflows/   # Continuous integration
+```
+
+## Quality checks
+
+```powershell
+python -m pytest -q
+python -m compileall -q src app tests
+python -m pip check
+```
+
+GitHub Actions runs the test suite across supported Python versions, builds the package and audits installed dependencies.
+
+## Architecture and limitations
+
+See [architecture](docs/architecture.md), [API reference](docs/api.md), [security notes](docs/security.md), [operations guide](docs/operations.md) and the [repository assessment and roadmap](docs/repository-assessment.md).
+
+The current adapter is in-memory. There is no production database, authentication provider, authorization policy, web server, frontend, object-storage integration or deployment stack yet. The audit trail and exports are application-level functions, not a complete backup or tamper-proof compliance system. Do not use the current branch as a public multi-user production deployment until the P2 work in the roadmap is implemented and reviewed.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
