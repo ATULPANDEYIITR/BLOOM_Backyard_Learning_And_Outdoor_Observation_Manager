@@ -1,12 +1,34 @@
-﻿"""Framework-neutral API boundary for BLOOM_Backyard_Learning_And_Outdoor_Observation_Manager."""
+"""Framework-neutral API facade; web frameworks can adapt these functions to HTTP."""
+from .analytics import garden_summary
+from .care_planner import plan_watering
+from .exports import export_garden_json
 from .service import ProjectService
+from .services.gardens import GardenService
 
+# Preserve the original generic-record API while exposing the garden domain.
 service = ProjectService()
+garden_service = GardenService()
 
 def create_record(payload: dict) -> dict:
-    """Create a record and return its public representation."""
     return service.create(payload)
 
 def get_record(record_id: str) -> dict:
-    """Retrieve a record by identifier."""
     return service.get(record_id)
+
+def create_garden(name: str, location: str = "", notes: str = "", actor: str = "system") -> dict:
+    return garden_service.create_garden(name, location, notes, actor)
+
+def add_plant(garden_id: str, name: str, **attributes: object) -> dict:
+    return garden_service.add_plant(garden_id, name, **attributes)
+
+def record_observation(garden_id: str, plant_id: str, **measurements: object) -> dict:
+    return garden_service.record_observation(garden_id, plant_id, **measurements)
+
+def get_garden_analytics(garden_id: str) -> dict:
+    return garden_summary(garden_service, garden_id)
+
+def generate_watering_plan(garden_id: str, **options: object) -> list[dict]:
+    return plan_watering(garden_service, garden_id, **options)
+
+def export_garden(garden_id: str) -> str:
+    return export_garden_json(garden_service, garden_id)
