@@ -11,6 +11,8 @@ BLOOM helps households, schools and community learning groups manage small garde
 - Create, complete and skip plant-care tasks.
 - Generate non-duplicated watering tasks from plant-specific intervals.
 - Calculate observed height change and average daily growth rate.
+- Summarize latest plant health and identify overdue/upcoming care tasks.
+- Export observation history and care schedules as CSV.
 - Produce garden summaries and versioned JSON exports.
 - Persist gardens, plants, observations, tasks and audit events in a versioned SQLite database.
 - Maintain an append-only audit event trail in the selected repository (in-memory or SQLite).
@@ -72,6 +74,7 @@ src/bloom_backyard_learning_and_outdoor_observation_manager/
   analytics.py       # Growth metrics and garden summaries
   care_planner.py    # Rule-based watering scheduler
   exports.py         # Versioned JSON snapshots
+  reporting.py       # Plant health, care backlog and CSV reports
   api.py             # Framework-neutral API facade
   models.py          # Backward-compatible generic record model
   service.py         # Backward-compatible generic record service

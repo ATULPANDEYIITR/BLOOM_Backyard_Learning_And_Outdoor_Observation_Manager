@@ -59,8 +59,8 @@ Assessment date: 2026-12-28. Source: live GitHub default branch before this deve
 - Added garden/plant/observation/task lifecycle services and mutation audit events.
 - Preserved the generic record API and tightened reserved-field handling and defensive copies.
 - Connected the original `app/` modules to the canonical package through compatibility wrappers.
-- Added growth analytics, a rule-based watering planner, versioned JSON export and a framework-neutral API facade.
-- Expanded tests for validation, lifecycle, relationships, task state, scheduler idempotency, analytics, exports, compatibility and SQLite persistence/constraints.
+- Added growth analytics, a rule-based watering planner, versioned JSON export, plant-health/care-backlog reporting, CSV exports and a framework-neutral API facade.
+- Expanded tests for validation, lifecycle, relationships, task state, scheduler idempotency, analytics, CSV/JSON exports, compatibility and SQLite persistence/constraints.
 
 ## Remaining work
 
