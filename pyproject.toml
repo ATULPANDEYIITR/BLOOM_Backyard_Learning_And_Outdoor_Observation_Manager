@@ -1,22 +1,24 @@
-﻿[build-system]
-requires = ["setuptools>=68", "wheel"]
+[build-system]
+requires = ["setuptools>=84.1.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bloom_backyard_learning_and_outdoor_observation_manager"
-version = "0.1.0"
-description = "Helps families and schools maintain small gardens, record plant growth, identify seasonal care needs and organise shared gardening activities."
+name = "bloom-backyard-learning-and-outdoor-observation-manager"
+version = "0.2.0"
+description = "Manage backyard gardens, plant observations, care tasks and outdoor learning outcomes."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
 dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+package-dir = {"" = "src", "app" = "app"}
+packages = ["bloom_backyard_learning_and_outdoor_observation_manager", "bloom_backyard_learning_and_outdoor_observation_manager.services", "app", "app.analytics", "app.media", "app.services"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "-ra"
