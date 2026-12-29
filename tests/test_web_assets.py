@@ -20,6 +20,8 @@ def test_dashboard_exposes_core_garden_workflows():
         'id="observation-form"',
         'aria-live="polite"',
         'id="export-json"',
+        'id="export-csv"',
+        'id="observation-feed"',
     ):
         assert required in html
 
@@ -31,6 +33,8 @@ def test_frontend_contains_interactive_persistence_and_safe_rendering():
     assert "escapeHtml" in script
     assert "URL.createObjectURL" in script
     assert "addEventListener" in script
+    assert "renderObservationFeed" in script
+    assert "bloom-observations.csv" in script
 
 
 def test_styles_include_responsive_and_reduced_motion_support():
