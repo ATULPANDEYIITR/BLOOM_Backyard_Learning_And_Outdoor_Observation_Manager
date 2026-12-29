@@ -90,7 +90,15 @@
   function renderPlantOptions() {
     $("#observation-plant").innerHTML = state.plants.map(plant => `<option value="${escapeHtml(plant.id)}">${escapeHtml(plant.name)}</option>`).join("");
   }
-  function render() { renderStats(); renderPlants(); renderTasks(); renderChart(); renderPlantOptions(); }
+  function renderObservationFeed() {
+    const recent = state.observations.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+    $("#observation-feed").innerHTML = recent.length ? recent.map(item => {
+      const plant = state.plants.find(entry => entry.id === item.plantId);
+      const details = [item.height !== null && item.height !== undefined ? String(Number(item.height).toFixed(1)) + " cm" : "", item.leaves !== null && item.leaves !== undefined ? String(item.leaves) + " leaves" : ""].filter(Boolean).join(" · ");
+      return '<article class="feed-item"><span class="feed-mark">' + escapeHtml(plant?.emoji || "🌱") + '</span><div class="feed-copy"><strong>' + escapeHtml(plant?.name || "Archived plant") + '</strong><p>' + escapeHtml(item.notes || healthLabel(item.health)) + '</p><small>' + escapeHtml(item.date) + (details ? ' · ' + escapeHtml(details) : '') + '</small></div><span class="feed-health ' + escapeHtml(item.health || "good") + '">' + healthLabel(item.health) + '</span></article>';
+    }).join("") : '<div class="empty-state">No field notes yet. Log your first observation to start a garden story.</div>';
+  }
+  function render() { renderStats(); renderPlants(); renderTasks(); renderChart(); renderPlantOptions(); renderObservationFeed(); }
   function openDialog(id) { const dialog = document.getElementById(id); if (dialog.showModal) dialog.showModal(); else notify("Please use a modern browser to open this form."); }
   function closeDialog(id) { document.getElementById(id).close(); }
   function download(filename, content, type) {
@@ -149,5 +157,16 @@
     if (title && title.trim()) { state.tasks.push({ id: `t-${Date.now()}`, title: title.trim().slice(0, 100), due: "Whenever", done: false }); save(); render(); notify("Care task added."); }
   });
   $("#export-json").addEventListener("click", () => download("bloom-garden-backup.json", JSON.stringify({ exportedAt: new Date().toISOString(), version: 1, ...state }, null, 2), "application/json"));
+  $("#export-csv").addEventListener("click", () => {
+    const quote = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+    const rows = [["date", "plant", "height_cm", "leaf_count", "health", "notes"]];
+    state.observations.forEach(item => {
+      const plant = state.plants.find(entry => entry.id === item.plantId);
+      rows.push([item.date, plant?.name || "Archived plant", item.height ?? "", item.leaves ?? "", item.health || "", item.notes || ""]);
+    });
+    const csv = rows.map(row => row.map(quote).join(",")).join("\\r\\n");
+    download("bloom-observations.csv", csv, "text/csv;charset=utf-8");
+    notify("Your observation CSV is ready.");
+  });
   render();
 })();
