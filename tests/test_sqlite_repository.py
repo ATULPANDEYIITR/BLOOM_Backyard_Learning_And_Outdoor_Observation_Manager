@@ -58,3 +58,35 @@ def test_sqlite_enforces_positive_watering_interval_constraint(tmp_path):
     with pytest.raises(sqlite3.IntegrityError):
         repository.save_plant(Plant(garden_id="missing", name="Mint", watering_interval_days=2))
     repository.close()
+
+
+
+def test_sqlite_schema_v2_enforces_care_task_created_at(tmp_path):
+    repository = SQLiteGardenRepository(tmp_path / "schema-v2.sqlite3")
+    version = repository._connection.execute("PRAGMA user_version").fetchone()[0]
+    columns = {
+        row["name"]: row for row in repository._connection.execute("PRAGMA table_info(care_tasks)")
+    }
+    assert version == 2
+    assert columns["created_at"]["notnull"] == 1
+    repository.close()
+
+
+def test_sqlite_migrates_version_one_care_task_table(tmp_path):
+    database = tmp_path / "legacy-v1.sqlite3"
+    repository = SQLiteGardenRepository(database)
+    service = GardenService(repository)
+    garden = service.create_garden("Migration garden")
+    plant = service.add_plant(garden["id"], "Pea")
+    task = service.create_care_task(garden["id"], plant["id"], "Water", "2026-05-01")
+    repository._connection.execute("PRAGMA user_version = 1")
+    repository.close()
+
+    migrated = SQLiteGardenRepository(database)
+    assert migrated._connection.execute("PRAGMA user_version").fetchone()[0] == 2
+    assert migrated.get_task(task["id"]).title == "Water"
+    columns = {
+        row["name"]: row for row in migrated._connection.execute("PRAGMA table_info(care_tasks)")
+    }
+    assert columns["created_at"]["notnull"] == 1
+    migrated.close()

@@ -65,3 +65,9 @@ Assessment date: 2026-12-28. Source: live GitHub default branch before this deve
 ## Remaining work
 
 PostgreSQL, atomic audit transactions, authentication/authorization, public HTTP endpoints, frontend, media, real weather integration and production deployment require architectural choices and separate implementation/validation milestones.
+
+
+## Follow-up hardening (2026-12-29)
+
+- CI evidence showed Python 3.10 cannot install `filelock>=4.3.0`; available fixed versions require Python 3.11+. The package minimum and CI matrix are aligned at Python 3.11 rather than weakening the dependency floor or skipping the audit.
+- SQLite schema version 2 repairs the care-task `created_at` declaration, preserves existing rows and indexes, and enforces NOT NULL.

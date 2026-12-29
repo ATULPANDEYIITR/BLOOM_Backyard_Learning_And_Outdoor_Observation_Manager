@@ -20,7 +20,7 @@ BLOOM helps households, schools and community learning groups manage small garde
 
 ## Requirements
 
-- Python 3.10 or newer.
+- Python 3.11 or newer.
 - No runtime third-party dependencies.
 - pytest for development and tests.
 

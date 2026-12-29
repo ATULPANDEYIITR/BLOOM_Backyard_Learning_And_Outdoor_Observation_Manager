@@ -23,7 +23,7 @@ The adapter creates the parent directory when needed. Passing `:memory:` selects
 
 ## Schema and integrity
 
-- `PRAGMA user_version` records schema version 1.
+- `PRAGMA user_version` records schema version 2.
 - Foreign keys require each plant to reference an existing garden.
 - Composite plant/garden foreign keys prevent observations and care tasks from linking a plant to a different garden.
 - Database CHECK constraints cover garden status, watering intervals, measurements, health values, care categories and task status.
@@ -31,9 +31,11 @@ The adapter creates the parent directory when needed. Passing `:memory:` selects
 - File-backed databases use WAL journaling; foreign-key enforcement is enabled on each connection.
 - SQL values are passed as bound parameters. Table and column identifiers in the internal upsert helper come only from application constants.
 
+- Care-task creation timestamps are required at the database layer.
+
 ## Migration policy
 
-The adapter creates schema version 1 for an empty database and refuses to open a database whose `user_version` is newer than the code supports. When adding a schema change, increment `SCHEMA_VERSION` and implement an explicit sequential migration for every previously supported version. Do not edit a deployed schema in place or reset `user_version` to bypass a migration.
+The adapter creates schema version 2 for an empty database and refuses to open a database whose `user_version` is newer than the code supports. Version 2 rebuilds the care-task table to enforce `created_at NOT NULL`, preserving task rows and recreating indexes. When adding a schema change, increment `SCHEMA_VERSION` and implement an explicit sequential migration for every previously supported version. Do not edit a deployed schema in place or reset `user_version` to bypass a migration.
 
 ## Operations and security
 
