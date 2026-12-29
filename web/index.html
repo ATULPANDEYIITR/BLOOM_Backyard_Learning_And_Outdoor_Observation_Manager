@@ -34,7 +34,7 @@
     <main class="main-content">
       <header class="topbar">
         <div class="breadcrumb">MY GARDEN <span>/</span> <strong>OVERVIEW</strong></div>
-        <div class="top-actions"><span class="today-pill" id="today-label"></span><button class="button button-dark button-small" id="export-json">↧ Export garden</button></div>
+        <div class="top-actions"><span class="today-pill" id="today-label"></span><button class="button button-quiet button-small" id="export-csv">↧ CSV</button><button class="button button-dark button-small" id="export-json">↧ Export garden</button></div>
       </header>
 
       <section class="hero" id="overview">
@@ -73,7 +73,7 @@
         </article>
       </section>
 
-      <section class="observation-section" id="observations">
+      <section class="panel activity-panel" aria-labelledby="activity-title"><div class="panel-heading"><div><div class="eyebrow">FRESH FROM THE GARDEN</div><h2 id="activity-title">Recent observations</h2></div><span class="panel-chip">YOUR FIELD NOTES</span></div><div id="observation-feed" class="observation-feed" aria-live="polite"></div></section>\n\n      <section class="observation-section" id="observations">
         <div><div class="eyebrow">NOTICE. RECORD. LEARN.</div><h2>Every leaf has a story.</h2><p>Capture what changed today. Your notes help you understand your garden over time.</p></div>
         <button class="button button-dark" id="open-observation-form">＋ Log an observation</button>
       </section>
