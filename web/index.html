@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153c32">
+  <meta name="description" content="BLOOM helps families and schools grow gardens, record plant observations and learn outdoors.">
+  <title>BLOOM | Garden Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="BLOOM home"><span class="brand-mark">b.</span><span>BLOOM<small>GARDEN STUDIO</small></span></a>
+      <div class="workspace-label">YOUR WORKSPACE</div>
+      <nav>
+        <a class="nav-link active" href="#overview"><span>◫</span> Overview</a>
+        <a class="nav-link" href="#plants"><span>✿</span> My plants</a>
+        <a class="nav-link" href="#observations"><span>◉</span> Observations</a>
+        <a class="nav-link" href="#care"><span>✓</span> Care planner</a>
+      </nav>
+      <div class="sidebar-garden">
+        <span class="mini-leaf">✿</span>
+        <strong>Small steps grow</strong>
+        <p>Every observation is a little lesson in nature.</p>
+      </div>
+      <div class="profile"><div class="avatar">G</div><div><strong>Garden keeper</strong><small>Personal garden</small></div><span class="profile-dot"></span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">MY GARDEN <span>/</span> <strong>OVERVIEW</strong></div>
+        <div class="top-actions"><span class="today-pill" id="today-label"></span><button class="button button-quiet button-small" id="export-csv">↧ CSV</button><button class="button button-dark button-small" id="export-json">↧ Export garden</button></div>
+      </header>
+
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> YOUR LITTLE PATCH OF GREEN</div>
+          <h1>Good things<br>are <em>growing.</em></h1>
+          <p>Keep an eye on your plants, celebrate the little changes and make time to get your hands in the soil.</p>
+          <a class="button button-light" href="#plants">Explore your garden <span>↗</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="plant-illustration"><span class="stem"></span><span class="leaf leaf-a"></span><span class="leaf leaf-b"></span><span class="leaf leaf-c"></span><span class="leaf leaf-d"></span><span class="pot"></span></div><span class="floating-note note-one">GROW WITH CARE</span><span class="floating-note note-two">✳  LITTLE WINS</span></div>
+        <div class="hero-bottom"><span>✳</span> A GARDEN IS A JOURNEY, NOT A RACE <span class="hero-line"></span><span>EST. ONE OBSERVATION AT A TIME</span></div>
+      </section>
+
+      <section class="stats-grid" aria-label="Garden summary">
+        <article class="stat-card stat-green"><div class="stat-top"><span>PLANTS IN YOUR GARDEN</span><span class="stat-icon">✿</span></div><strong id="stat-plants">—</strong><small>Growing things to care for</small><div class="stat-decoration">✳</div></article>
+        <article class="stat-card stat-yellow"><div class="stat-top"><span>OBSERVATIONS</span><span class="stat-icon">◉</span></div><strong id="stat-observations">—</strong><small>Moments captured so far</small><div class="stat-decoration">✳</div></article>
+        <article class="stat-card stat-lilac"><div class="stat-top"><span>OPEN CARE TASKS</span><span class="stat-icon">✓</span></div><strong id="stat-tasks">—</strong><small>Little things to do next</small><div class="stat-decoration">✳</div></article>
+      </section>
+
+      <section class="section-block" id="plants">
+        <div class="section-heading"><div><div class="eyebrow">YOUR GREEN COMPANIONS</div><h2>Meet the plants <span>✳</span></h2><p>A little attention goes a long way.</p></div><button class="button button-green" id="open-plant-form">＋ Add a plant</button></div>
+        <div class="toolbar"><label class="search-box"><span>⌕</span><input id="plant-search" type="search" placeholder="Find a plant..." aria-label="Search plants"></label><div class="filter-tabs" role="group" aria-label="Filter plants"><button class="filter active" data-filter="all">All plants</button><button class="filter" data-filter="happy">Looking good</button><button class="filter" data-filter="attention">Needs attention</button></div></div>
+        <div class="plant-grid" id="plant-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel growth-panel">
+          <div class="panel-heading"><div><div class="eyebrow">A LITTLE PROGRESS</div><h2>Growth journal</h2></div><span class="panel-chip">RECORDED HEIGHT</span></div>
+          <div id="growth-chart" class="growth-chart" role="img" aria-label="Plant height observations over time"></div>
+          <div class="chart-foot"><span><i class="legend-dot"></i> Recorded plant height</span><span id="growth-caption">Based on your observations</span></div>
+        </article>
+        <article class="panel care-panel" id="care">
+          <div class="panel-heading"><div><div class="eyebrow">KEEP THE GOOD GROWING</div><h2>Care checklist</h2></div><span class="care-spark">✳</span></div>
+          <div class="task-list" id="task-list"></div>
+          <button class="text-button" id="add-task">＋ Add a care task</button>
+        </article>
+      </section>
+
+      <section class="panel activity-panel" aria-labelledby="activity-title"><div class="panel-heading"><div><div class="eyebrow">FRESH FROM THE GARDEN</div><h2 id="activity-title">Recent observations</h2></div><span class="panel-chip">YOUR FIELD NOTES</span></div><div id="observation-feed" class="observation-feed" aria-live="polite"></div></section>\n\n      <section class="observation-section" id="observations">
+        <div><div class="eyebrow">NOTICE. RECORD. LEARN.</div><h2>Every leaf has a story.</h2><p>Capture what changed today. Your notes help you understand your garden over time.</p></div>
+        <button class="button button-dark" id="open-observation-form">＋ Log an observation</button>
+      </section>
+      <footer><span class="footer-brand">BLOOM<span>✳</span></span><span>Made for curious minds and growing gardens.</span><a href="../README.md">Project documentation ↗</a></footer>
+    </main>
+  </div>
+
+  <dialog id="plant-dialog" class="modal"><form id="plant-form" method="dialog"><div class="modal-heading"><div><div class="eyebrow">NEW GREEN COMPANION</div><h2>Add a plant</h2></div><button type="button" class="close-button" data-close="plant-dialog" aria-label="Close">×</button></div><label>Plant name<input name="name" required maxlength="60" placeholder="e.g. Cherry tomato"></label><label>Plant type<input name="species" maxlength="100" placeholder="e.g. Solanum lycopersicum"></label><label>Choose a colour<select name="colour"><option value="green">Fresh green</option><option value="peach">Warm peach</option><option value="purple">Soft purple</option><option value="yellow">Sunny yellow</option></select></label><div class="modal-actions"><button type="button" class="button button-quiet" data-close="plant-dialog">Cancel</button><button class="button button-green" type="submit">Add to my garden</button></div></form></dialog>
+
+  <dialog id="observation-dialog" class="modal"><form id="observation-form" method="dialog"><div class="modal-heading"><div><div class="eyebrow">A MOMENT IN THE GARDEN</div><h2>Log an observation</h2></div><button type="button" class="close-button" data-close="observation-dialog" aria-label="Close">×</button></div><label>Plant<select name="plantId" id="observation-plant" required></select></label><div class="form-row"><label>Height (cm)<input name="height" type="number" min="0" max="10000" step="0.1" placeholder="Optional"></label><label>Leaf count<input name="leaves" type="number" min="0" max="100000" step="1" placeholder="Optional"></label></div><label>How is it looking?<select name="health"><option value="good">Looking good</option><option value="watch">Keep an eye on it</option><option value="needs-care">Needs care</option></select></label><label>Your notes<textarea name="notes" rows="3" maxlength="500" placeholder="New leaves, flowers, a curious visitor..."></textarea></label><div class="modal-actions"><button type="button" class="button button-quiet" data-close="observation-dialog">Cancel</button><button class="button button-green" type="submit">Save observation</button></div></form></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

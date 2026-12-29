@@ -17,9 +17,21 @@ BLOOM helps households, schools and community learning groups manage small garde
 - Produce garden summaries and versioned JSON exports.
 - Persist gardens, plants, observations, tasks and audit events in a versioned SQLite database.
 - Maintain an append-only audit event trail in the selected repository (in-memory or SQLite).
-- Keep the original generic `ProjectService` API available for existing callers.
+- Explore a colourful browser-based garden dashboard with plant search, health filters, observation entry, a growth journal, recent-observation feed, care checklist, JSON backup and CSV observation export.
 
-## Requirements
+## Interactive web experience
+
+The static frontend lives in `web/`. Open `web/index.html` directly, or run:
+
+```powershell
+python -m http.server 8080
+```
+
+Then visit `http://localhost:8080/web/`.
+
+The browser demo uses local storage and illustrative sample records. It is not connected to the Python service or SQLite database and does not provide multi-user synchronization. See [the web app guide](docs/web-app.md) for details.
+
+## Python requirements
 
 - Python 3.11 or newer.
 - No runtime third-party dependencies.
@@ -80,6 +92,7 @@ src/bloom_backyard_learning_and_outdoor_observation_manager/
   api.py             # Framework-neutral API facade
   models.py          # Backward-compatible generic record model
   service.py         # Backward-compatible generic record service
+web/                 # Responsive browser garden dashboard
 app/                 # Compatibility wrappers for the original catalogue modules
 tests/               # Unit and integration-oriented tests
 docs/                # Architecture, API, security, operations and assessment notes
@@ -98,9 +111,9 @@ GitHub Actions runs the test suite across supported Python versions, builds the 
 
 ## Architecture and limitations
 
-See [architecture](docs/architecture.md), [API reference](docs/api.md), [security notes](docs/security.md), [operations guide](docs/operations.md) and the [repository assessment and roadmap](docs/repository-assessment.md).
+See [architecture](docs/architecture.md), [API reference](docs/api.md), [security notes](docs/security.md), [operations guide](docs/operations.md), [web app guide](docs/web-app.md) and the [repository assessment and roadmap](docs/repository-assessment.md).
 
-The default adapter remains in-memory; the optional SQLite adapter adds durable single-node persistence, but it is not a validated multi-user production deployment. There is no PostgreSQL adapter, authentication provider, authorization policy, web server, frontend, object-storage integration or deployment stack yet. The audit trail and exports are application-level functions, not a complete backup or tamper-proof compliance system. Do not use the current branch as a public multi-user production deployment until the P2 work in the roadmap is implemented and reviewed.
+The default adapter remains in-memory; the optional SQLite adapter adds durable single-node persistence, but it is not a validated multi-user production deployment. The browser frontend is a separate local prototype and is not connected to the Python API or SQLite database. There is no PostgreSQL adapter, authentication provider, authorization policy, production web server, object-storage integration or deployment stack yet. The audit trail and exports are application-level functions, not a complete backup or tamper-proof compliance system. Do not use the current branch as a public multi-user production deployment until the P2 work in the roadmap is implemented and reviewed.
 
 ## License
 
