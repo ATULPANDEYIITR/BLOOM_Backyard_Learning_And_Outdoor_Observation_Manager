@@ -40,3 +40,16 @@ jobs:
         run: python -m build
       - name: Audit installed dependencies
         run: pip-audit --skip-editable
+
+  frontend:
+    name: Browser JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate frontend JavaScript syntax
+        run: node --check web/app.js
