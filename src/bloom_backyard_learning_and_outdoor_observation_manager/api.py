@@ -6,6 +6,7 @@ business rules out of the service layer.
 from .analytics import garden_summary
 from .care_planner import plan_watering
 from .exports import export_garden_json
+from .insights import garden_observation_insights
 from .reporting import garden_health_report, export_observations_csv, export_care_tasks_csv
 from .service import ProjectService
 from .services.gardens import GardenService
@@ -57,3 +58,9 @@ def export_observations(garden_id: str) -> str:
 
 def export_care_tasks(garden_id: str) -> str:
     return export_care_tasks_csv(garden_service, garden_id)
+
+
+
+def get_garden_observation_insights(garden_id: str, **options: object) -> dict:
+    """Return observation freshness and recorded health/height changes."""
+    return garden_observation_insights(garden_service, garden_id, **options)

@@ -71,3 +71,11 @@ PostgreSQL, atomic audit transactions, authentication/authorization, public HTTP
 
 - CI evidence showed Python 3.10 cannot install `filelock>=4.3.0`; available fixed versions require Python 3.11+. The package minimum and CI matrix are aligned at Python 3.11 rather than weakening the dependency floor or skipping the audit.
 - SQLite schema version 2 repairs the care-task `created_at` declaration, preserves existing rows and indexes, and enforces NOT NULL.
+
+
+## Observation insights milestone (2026-12-29)
+
+- Added deterministic, date-injectable observation freshness and trend reporting.
+- Exposes per-plant stale status, health-state transitions, consecutive height-measurement changes and aggregate attention counts.
+- Added validation and regression tests for missing observations, negative height changes, health transitions and invalid thresholds.
+- Explicitly documents that insight signals are descriptive and do not diagnose plant disease or infer unrecorded horticultural conditions.
