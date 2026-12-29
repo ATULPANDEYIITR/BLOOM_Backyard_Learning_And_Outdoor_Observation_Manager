@@ -17,7 +17,7 @@ BLOOM helps households, schools and community learning groups manage small garde
 - Produce garden summaries and versioned JSON exports.
 - Persist gardens, plants, observations, tasks and audit events in a versioned SQLite database.
 - Maintain an append-only audit event trail in the selected repository (in-memory or SQLite).
-- Explore a colourful browser-based garden dashboard with plant search, health filters, observation entry, a growth journal, care checklist and JSON export.
+- Explore a colourful browser-based garden dashboard with plant search, health filters, observation entry, a growth journal, recent-observation feed, care checklist, JSON backup and CSV observation export.
 
 ## Interactive web experience
 
