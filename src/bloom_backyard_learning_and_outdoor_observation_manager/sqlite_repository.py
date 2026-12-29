@@ -10,7 +10,7 @@ from typing import Any
 
 from .domain import AuditEvent, CareTask, Garden, Observation, Plant
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class SQLiteGardenRepository:
@@ -78,7 +78,7 @@ class SQLiteGardenRepository:
                     """CREATE TABLE care_tasks (
                         id TEXT PRIMARY KEY, garden_id TEXT NOT NULL, plant_id TEXT NOT NULL,
                         title TEXT NOT NULL, due_date TEXT NOT NULL, category TEXT NOT NULL,
-                        status TEXT NOT NULL, notes TEXT NOT NULL, created_at TEXT NOULL,
+                        status TEXT NOT NULL, notes TEXT NOT NULL, created_at TEXT NOT NULL,
                         completed_at TEXT,
                         FOREIGN KEY (plant_id, garden_id) REFERENCES plants(id, garden_id) ON DELETE RESTRICT,
                         CHECK (category IN ('watering', 'fertilizing', 'pruning', 'harvesting', 'other')),
@@ -99,7 +99,39 @@ class SQLiteGardenRepository:
                 )
                 for statement in statements:
                     self._connection.execute(statement)
-                self._connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                self._connection.execute("PRAGMA user_version = 1")
+                version = 1
+
+            if version == 1:
+                # Version 1 omitted the NOT NULL constraint on care-task timestamps.
+                self._connection.execute(
+                    """CREATE TABLE care_tasks_v2 (
+                        id TEXT PRIMARY KEY, garden_id TEXT NOT NULL, plant_id TEXT NOT NULL,
+                        title TEXT NOT NULL, due_date TEXT NOT NULL, category TEXT NOT NULL,
+                        status TEXT NOT NULL, notes TEXT NOT NULL, created_at TEXT NOT NULL,
+                        completed_at TEXT,
+                        FOREIGN KEY (plant_id, garden_id) REFERENCES plants(id, garden_id) ON DELETE RESTRICT,
+                        CHECK (category IN ('watering', 'fertilizing', 'pruning', 'harvesting', 'other')),
+                        CHECK (status IN ('pending', 'completed', 'skipped')),
+                        CHECK (status != 'completed' OR completed_at IS NOT NULL)
+                    )"""
+                )
+                self._connection.execute(
+                    """INSERT INTO care_tasks_v2
+                       (id, garden_id, plant_id, title, due_date, category, status,
+                        notes, created_at, completed_at)
+                       SELECT id, garden_id, plant_id, title, due_date, category, status,
+                              notes, created_at, completed_at FROM care_tasks"""
+                )
+                self._connection.execute("DROP TABLE care_tasks")
+                self._connection.execute("ALTER TABLE care_tasks_v2 RENAME TO care_tasks")
+                self._connection.execute(
+                    "CREATE INDEX idx_care_tasks_garden_due ON care_tasks(garden_id, due_date)"
+                )
+                self._connection.execute(
+                    "CREATE INDEX idx_care_tasks_plant_due ON care_tasks(plant_id, due_date)"
+                )
+                self._connection.execute("PRAGMA user_version = 2")
 
     def _upsert(self, table: str, item: Any, fields: tuple[str, ...]) -> None:
         values = asdict(item)

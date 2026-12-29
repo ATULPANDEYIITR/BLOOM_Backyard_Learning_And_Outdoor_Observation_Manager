@@ -26,6 +26,7 @@ The package facade lives in `src/bloom_backyard_learning_and_outdoor_observation
 - `plant_growth_metrics(observations)` returns earliest/latest measured heights, net change and rate per day.
 - `garden_summary(service, garden_id)` returns plant, observation and task counts plus per-plant metrics.
 - `garden_health_report(service, garden_id, as_of_date=None, due_soon_days=7)` reports latest plant health, observation freshness, overdue tasks and tasks due soon.
+- `garden_observation_insights(service, garden_id, as_of_date=None, stale_after_days=14)` reports stale observations, health-status transitions and height changes between consecutive measurements. The framework-neutral facade exposes this as `get_garden_observation_insights(garden_id, **options)`.
 - `export_observations_csv(service, garden_id)` and `export_care_tasks_csv(service, garden_id)` create quoted CSV exports.
 - `garden_export_dict(service, garden_id)` and `export_garden_json(service, garden_id)` create a schema-versioned snapshot.
 
@@ -40,3 +41,8 @@ An HTTP adapter should map validation errors to 400/422, missing resources to 40
 ## Reporting details
 
 The health report uses each plant's latest recorded observation; plants without observations are counted as `unknown`. Overdue and due-soon counts include only pending care tasks. The reference date is injectable for repeatable scheduled jobs and tests. CSV exports contain recorded data only and do not infer or fabricate measurements.
+
+
+## Observation insight semantics
+
+Observation insights use the latest recorded observation per plant and compare it with the immediately preceding observation for health-status transitions. Height change compares the two most recent observations that contain a height measurement. A plant is marked stale when it has no observations or its latest observation is older than the configurable threshold. Negative height changes and `fair`/`poor` health states are surfaced as attention signals, not diagnoses or care prescriptions. No unrecorded values are inferred.

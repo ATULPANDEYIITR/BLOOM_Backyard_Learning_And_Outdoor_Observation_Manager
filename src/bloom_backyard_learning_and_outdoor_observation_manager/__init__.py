@@ -6,9 +6,10 @@ from .domain import (
 from .repository import GardenRepository, InMemoryGardenRepository
 from .services.gardens import GardenService
 from .sqlite_repository import SQLiteGardenRepository
+from .insights import garden_observation_insights
 
 __all__ = [
     "AuditEvent", "CareTask", "DomainValidationError", "EntityNotFoundError",
     "Garden", "GardenRepository", "GardenService", "InMemoryGardenRepository",
-    "Observation", "Plant", "SQLiteGardenRepository",
+    "Observation", "Plant", "SQLiteGardenRepository", "garden_observation_insights",
 ]

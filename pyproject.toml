@@ -7,7 +7,7 @@ name = "bloom-backyard-learning-and-outdoor-observation-manager"
 version = "0.2.0"
 description = "Manage backyard gardens, plant observations, care tasks and outdoor learning outcomes."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 dependencies = []
 

@@ -7,7 +7,7 @@ BLOOM uses a small layered Python architecture and keeps runtime dependencies at
 1. **Domain (`domain.py`)**: immutable dataclasses represent gardens, plants, observations, care tasks and audit events. Constructors normalize text and validate dates, timezones, numeric measurements, enumerated states and field lengths.
 2. **Repository (`repository.py`)**: `GardenRepository` defines persistence operations. `InMemoryGardenRepository` is the lightweight adapter; it synchronizes access with an `RLock` and returns defensive copies. `SQLiteGardenRepository` provides durable single-node storage using the standard library, with schema version 1, foreign-key constraints, WAL mode for file databases and indexes for common garden/plant/date lookups.
 3. **Application services (`services/gardens.py`)**: `GardenService` applies lifecycle, ownership and cross-entity rules before calling the repository. Mutation events are appended to the repository audit stream.
-4. **Use-case services**: `care_planner.py` produces idempotent date-specific watering tasks; `analytics.py` computes growth from recorded measurements; `exports.py` creates a versioned snapshot.
+4. **Use-case services**: `care_planner.py` produces idempotent date-specific watering tasks; `analytics.py` computes growth from recorded measurements; `insights.py` identifies stale observations, health transitions and measured height changes; `exports.py` creates a versioned snapshot.
 5. **API facade (`api.py`)**: exposes framework-neutral Python functions. HTTP routing, authentication and serialization policy belong in a future web adapter.
 
 ## Main data relationships
@@ -23,7 +23,7 @@ BLOOM uses a small layered Python architecture and keeps runtime dependencies at
 - Calendar fields use ISO-8601 `YYYY-MM-DD` dates.
 - Event timestamps must include a timezone and are normalized to UTC.
 - Plant measurements are centimetres and leaf counts are non-negative integers.
-- Growth rate is computed only when at least two height observations have distinct timestamps. It is a descriptive metric, not a horticultural prediction.
+- Growth rate is computed only when at least two height observations have distinct timestamps. Observation insights compare consecutive available height measurements and recorded health states. These are descriptive signals, not diagnoses or horticultural predictions.
 - The watering planner uses the latest completed watering task, or `planted_on` if there is no completed task. It does not infer soil moisture, rainfall or species-specific horticultural truth.
 
 ## Compatibility
